@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:riview_game/screens/detail_screen.dart';
 import 'package:riview_game/data/game_data.dart';
+import 'package:riview_game/screens/home_screen.dart';
+import 'package:riview_game/screens/main_screen.dart';
+import 'package:riview_game/screens/profile_screen.dart';
+import 'package:riview_game/screens/search_screen.dart';
+import 'package:riview_game/screens/signIn_screen.dart';
+import 'package:riview_game/screens/signUp_screen.dart';
 
 void main() {
   runApp(const GameRiview());
@@ -12,12 +18,30 @@ class GameRiview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Wisata Candi',
+      title: 'Game Riview',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightBlue),
+        appBarTheme: const AppBarTheme(
+          iconTheme: IconThemeData(color: Colors.purpleAccent),
+          titleTextStyle: TextStyle(
+            color: Colors.purpleAccent,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        colorScheme: 
+        ColorScheme.fromSeed(seedColor: Colors.purpleAccent).copyWith(
+          primary: Colors.purpleAccent,
+          surface: Colors.purpleAccent[50],
+        ),
         useMaterial3: true,
       ),
-      home: DetailScreen(game: gameList[0]),
+      initialRoute: '/main',
+      routes: {
+        '/main': (context) => const MainScreen(),
+        '/home': (context) => const HomeScreen(),
+        '/signin': (context) => const SignInScreen(),
+        '/signup': (context) => const SignUpScreen(),
+      },
     );
   }
 }

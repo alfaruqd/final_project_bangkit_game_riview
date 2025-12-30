@@ -4,7 +4,7 @@ class Game {
   final String platform;
   final String genre;
   final double rating;
-  final String coverUrl;
+  final String imageAsset;
   final String reviewText;
   final List<String> imageUrls;
   bool isFavorite;
@@ -15,7 +15,7 @@ class Game {
     required this.platform,
     required this.genre,
     required this.rating,
-    required this.coverUrl,
+    required this.imageAsset,
     required this.reviewText,
     required this.imageUrls,
     this.isFavorite = false,
