@@ -1,4 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riview_game/utils/crypto_helper.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:riview_game/widgets/profile_info_item.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -13,16 +18,97 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String fullName = '';
   int favoriteGameCount = 0;
 
-  // SIGN IN
+  final ImagePicker _picker = ImagePicker();
+  File? _profileImage;
+
+  Future<void> _loadUserData() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final encryptedUsername = prefs.getString('username');
+    final encryptedName = prefs.getString('name');
+    final signedIn = prefs.getBool('isSignedIn') ?? false;
+
+    setState(() {
+      isSignedIn = signedIn;
+
+      if (encryptedUsername != null && encryptedUsername.isNotEmpty) {
+        userName = CryptoHelper.decrypt(encryptedUsername);
+      }
+
+      if (encryptedName != null && encryptedName.isNotEmpty) {
+        fullName = CryptoHelper.decrypt(encryptedName);
+      }
+    });
+  }
+
+  Future<void> _loadProfileImage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final path = prefs.getString('profile_image_path');
+
+    if (path != null && path.isNotEmpty) {
+      setState(() {
+        _profileImage = File(path);
+      });
+    }
+  }
+
+  Future<void> _getImage(ImageSource source) async {
+    final pickedFile = await _picker.pickImage(source: source);
+
+    if (pickedFile != null) {
+      final prefs = await SharedPreferences.getInstance();
+      setState(() {
+        _profileImage = File(pickedFile.path);
+      });
+      await prefs.setString('profile_image_path', pickedFile.path);
+    }
+  }
+
+  void _showPicker() {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const ListTile(title: Text('Pilih Sumber Gambar')),
+          ListTile(
+            leading: const Icon(Icons.photo),
+            title: const Text('Galeri'),
+            onTap: () {
+              Navigator.pop(context);
+              _getImage(ImageSource.gallery);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.camera_alt),
+            title: const Text('Kamera'),
+            onTap: () {
+              Navigator.pop(context);
+              _getImage(ImageSource.camera);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   void signIn() {
     Navigator.pushNamed(context, '/signin');
   }
 
-  // SIGN OUT
-  void signOut() {
-    setState(() {
-      isSignedIn = !isSignedIn;
-    });
+  Future<void> signOut() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isSignedIn', false);
+
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, '/signin');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+    _loadProfileImage();
   }
 
   @override
@@ -30,168 +116,81 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       body: Stack(
         children: [
+          // BACKGROUND
           Container(
-            height: 200,
-            width: double.infinity,
+            height: 220,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
                 colors: [
-                  Color.fromARGB(255, 114, 7, 135),
-                  Color.fromARGB(255, 18, 0, 84), // color bawah
+                  Color.fromARGB(255, 144, 4, 173),
+                  Color.fromARGB(255, 17, 4, 134),
                 ],
               ),
             ),
           ),
+
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
-                // Profile Header
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 150),
-                    child: Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: const Color.fromARGB(255, 206, 224, 232),
-                              width: 2,
-                            ),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const CircleAvatar(
-                            radius: 50,
-                            backgroundImage: AssetImage('images/profile.jpg'),
-                          ),
-                        ),
-                        if (isSignedIn)
-                          IconButton(
-                            onPressed: () {},
-                            icon: const Icon(
-                              Icons.camera_alt,
-                              color: Color.fromARGB(255, 197, 197, 197),
-                            ),
-                          ),
-                      ],
+                const SizedBox(height: 140),
+
+                // AVATAR BESAR
+                Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    CircleAvatar(
+                      radius: 85,
+                      backgroundColor: Colors.white,
+                      backgroundImage: _profileImage != null
+                          ? FileImage(_profileImage!)
+                          : const AssetImage('images/profile.jpg')
+                                as ImageProvider,
                     ),
+                    if (isSignedIn)
+                      CircleAvatar(
+                        backgroundColor: Colors.black54,
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.camera_alt,
+                            color: Colors.white,
+                          ),
+                          onPressed: _showPicker,
+                        ),
+                      ),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
+                // INFO DALAM KOTAK
+                ProfileMenuItem(icon: Icons.lock, text: 'Pengguna: $userName'),
+
+                ProfileMenuItem(icon: Icons.person, text: 'Nama: $fullName'),
+
+                ProfileMenuItem(
+                  icon: Icons.favorite,
+                  text: 'Favorite: $favoriteGameCount',
+                ),
+
+                const SizedBox(height: 30),
+
+                // SIGN OUT TENGAH
+                SizedBox(
+                  width: 160,
+                  child: ElevatedButton(
+                    onPressed: isSignedIn ? signOut : signIn,
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    child: Text(isSignedIn ? 'Sign Out' : 'Sign In'),
                   ),
                 ),
-
-                const SizedBox(height: 20),
-                const Divider(color: Color.fromARGB(255, 183, 183, 183)),
-                const SizedBox(height: 4),
-
-                // Username Row
-                Row(
-                  children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width / 3,
-                      child: Row(
-                        children: const [
-                          Icon(Icons.lock, color: Colors.amber),
-                          SizedBox(width: 8),
-                          Text(
-                            'Pengguna',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        ': $userName',
-                        style: const TextStyle(fontSize: 18),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 4),
-                const Divider(color: Color.fromARGB(255, 183, 183, 183)),
-                const SizedBox(height: 4),
-
-                // Full Name Row
-                Row(
-                  children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width / 3,
-                      child: Row(
-                        children: const [
-                          Icon(
-                            Icons.person,
-                            color: Color.fromARGB(255, 0, 98, 203),
-                          ),
-                          SizedBox(width: 8),
-                          Text(
-                            'Nama',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        ': $fullName',
-                        style: const TextStyle(fontSize: 18),
-                      ),
-                    ),
-                    if (isSignedIn) const Icon(Icons.edit),
-                  ],
-                ),
-
-                const SizedBox(height: 4),
-                const Divider(color: Color.fromARGB(255, 183, 183, 183)),
-                const SizedBox(height: 4),
-
-                // Favorite Row
-                Row(
-                  children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width / 3,
-                      child: Row(
-                        children: const [
-                          Icon(
-                            Icons.favorite,
-                            color: Color.fromARGB(255, 255, 0, 0),
-                          ),
-                          SizedBox(width: 8),
-                          Text(
-                            'Favorite',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        ':  $favoriteGameCount',
-                        style: const TextStyle(fontSize: 18),
-                      ),
-                    ),
-                  ],
-                ),
-
-                // TODO: 4 ProfileAction (Sign in / Sign out)
-                const SizedBox(height: 4),
-                const Divider(color: Color.fromARGB(255, 183, 183, 183)),
-                const SizedBox(height: 4),
-                isSignedIn
-                    ? TextButton(onPressed: signOut, child: Text('Sign Out'))
-                    : TextButton(onPressed: signIn, child: Text('Sign In')),
               ],
             ),
           ),

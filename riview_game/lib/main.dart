@@ -7,6 +7,7 @@ import 'package:riview_game/screens/profile_screen.dart';
 import 'package:riview_game/screens/search_screen.dart';
 import 'package:riview_game/screens/signIn_screen.dart';
 import 'package:riview_game/screens/signUp_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const GameRiview());
@@ -14,6 +15,11 @@ void main() {
 
 class GameRiview extends StatelessWidget {
   const GameRiview({super.key});
+
+   Future<bool> _checkLogin() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('isSignedIn') ?? false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +40,25 @@ class GameRiview extends StatelessWidget {
           surface: Colors.purpleAccent[50],
         ),
         useMaterial3: true,
+
       ),
-      initialRoute: '/main',
+      home: FutureBuilder<bool>(
+        future: _checkLogin(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          if (snapshot.data == true) {
+            return const MainScreen();
+          }
+
+          return const SignInScreen();
+        },
+      ),
+
       routes: {
         '/main': (context) => const MainScreen(),
         '/home': (context) => const HomeScreen(),
@@ -45,4 +68,3 @@ class GameRiview extends StatelessWidget {
     );
   }
 }
-

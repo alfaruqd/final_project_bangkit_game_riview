@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:riview_game/screens/signUp_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riview_game/utils/crypto_helper.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -11,149 +11,210 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
-  final TextEditingController _usernameController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
+  final _usernameController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   String _errorText = '';
-  bool _isSignedIn = false;
   bool _obscurePassword = true;
 
-  @override
-  void dispose() {
-    _usernameController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  void _togglePasswordVisibility() {
-    setState(() {
-      _obscurePassword = !_obscurePassword;
-    });
-  }
-
   void _signIn() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String savedUsername = prefs.getString('username') ?? '';
-    final String savedPassword = prefs.getString('password') ?? '';
-    final String enterUsername = _usernameController.text.trim();
-    final String enterPassword = _passwordController.text.trim();
+    final prefs = await SharedPreferences.getInstance();
 
-    // Cek Kosong
-    if (enterUsername.isEmpty || enterPassword.isEmpty) {
-      setState(() {
-        _errorText = 'Nama pengguna dan kata sandi harus diisi!.';
-      });
+    final inputUsername = _usernameController.text.trim();
+    final inputPassword = _passwordController.text.trim();
+
+    final encryptedUsername = prefs.getString('username');
+    final encryptedPassword = prefs.getString('password');
+
+    if (encryptedUsername == null || encryptedPassword == null) {
+      setState(() => _errorText = 'User belum terdaftar');
       return;
     }
 
-    // Cek User Terdaftar
-    if (savedUsername.isEmpty || savedPassword.isEmpty) {
-      setState(() {
-        _errorText =
-            'Pengguna belum terdaftar. silahkan daftar terlebih dahulu.';
-      });
-      return;
-    }
+    final savedUsername = CryptoHelper.decrypt(encryptedUsername);
+    final savedPassword = CryptoHelper.decrypt(encryptedPassword);
 
-    if (enterUsername == savedUsername && enterPassword == savedPassword) {
-      setState(() {
-        _errorText = '';
-        _isSignedIn = true;
-      });
-      prefs.setBool('isSignedIn', true);
-      // Pemanggilan untuk menghapus semua halaman dalam tumpukan navigasi
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      });
-      // Sign In berhasil, navigasikan ke layar utama
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        Navigator.pushReplacementNamed(context, '/');
-      });
+    if (inputUsername == savedUsername && inputPassword == savedPassword) {
+      await prefs.setBool('isSignedIn', true);
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, '/main');
     } else {
-      setState(() {
-        _errorText = 'Nama Pengguna atau kata sandi salah!.';
-      });
+      setState(() => _errorText = 'Username atau password salah');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      //AppBar
-      appBar: AppBar(title: const Text('Sign In')),
-      //Body
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Form(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                TextFormField(
-                  controller: _usernameController,
-                  decoration: const InputDecoration(
-                    labelText: "Nama Pengguna",
-                    border: OutlineInputBorder(),
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          // ================= CURVE BACKGROUND =================
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ClipPath(
+              clipper: _WaveClipper(),
+              child: Container(height: 260, color: Colors.grey.shade200),
+            ),
+          ),
+
+          // ================= CONTENT =================
+          Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 120),
+
+                  // TITLE
+                  const Text(
+                    'Welcome Back',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                   ),
-                ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Login to your account',
+                    style: TextStyle(color: Colors.grey),
+                  ),
 
-                const SizedBox(height: 20),
+                  const SizedBox(height: 40),
 
-                TextFormField(
-                  controller: _passwordController,
-                  decoration: InputDecoration(
-                    labelText: 'Kata Sandi',
-                    errorText: _errorText.isNotEmpty ? _errorText : null,
-                    border: const OutlineInputBorder(),
+                  // USERNAME
+                  _buildInputField(
+                    controller: _usernameController,
+                    hint: 'Full name',
+                    icon: Icons.person,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // PASSWORD
+                  _buildInputField(
+                    controller: _passwordController,
+                    hint: 'Password',
+                    icon: Icons.lock,
+                    obscureText: _obscurePassword,
                     suffixIcon: IconButton(
-                      onPressed: _togglePasswordVisibility,
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off
                             : Icons.visibility,
                       ),
+                      onPressed: () {
+                        setState(() {
+                          _obscurePassword = !_obscurePassword;
+                        });
+                      },
+                    ),
+                    errorText: _errorText.isEmpty ? null : _errorText,
+                  ),
+
+                  const SizedBox(height: 10),
+
+
+                  const SizedBox(height: 30),
+
+                  // LOGIN BUTTON
+                  SizedBox(
+                    width: 220,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: _signIn,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.grey.shade300,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      child: const Text(
+                        'Login',
+                        style: TextStyle(color: Colors.black87, fontSize: 16),
+                      ),
                     ),
                   ),
-                  obscureText: _obscurePassword,
-                ),
 
-                const SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
-                ElevatedButton(
-                  onPressed: _signIn,
-                  child: Text(_isSignedIn ? 'Sign Out' : 'Sign In'),
-                ),
-
-                const SizedBox(height: 10),
-
-                RichText(
-                  text: TextSpan(
-                    text: 'Belum punya akun? ',
-                    style: const TextStyle(fontSize: 16, color: Colors.black),
-                    children: [
-                      TextSpan(
-                        text: 'Daftar disini.',
-                        style: const TextStyle(
-                          color: Colors.blue,
-                          decoration: TextDecoration.underline,
-                          fontSize: 16,
+                  // SIGN UP LINK
+                  RichText(
+                    text: TextSpan(
+                      text: 'Belum punya akun? ',
+                      style: const TextStyle(color: Colors.black),
+                      children: [
+                        TextSpan(
+                          text: 'Daftar',
+                          style: const TextStyle(
+                            color: Colors.blue,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () {
+                              Navigator.pushNamed(context, '/signup');
+                            },
                         ),
-                        recognizer: TapGestureRecognizer()
-                          ..onTap = () {
-                            Navigator.pushNamed(context, '/signup');
-                          },
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  // ================= INPUT FIELD WIDGET =================
+  Widget _buildInputField({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    bool obscureText = false,
+    Widget? suffixIcon,
+    String? errorText,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: obscureText,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Icon(icon),
+        suffixIcon: suffixIcon,
+        errorText: errorText,
+        filled: true,
+        fillColor: Colors.grey.shade100,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: BorderSide.none,
         ),
       ),
     );
   }
+}
+
+// ================= WAVE CLIPPER =================
+class _WaveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height - 60);
+
+    path.quadraticBezierTo(
+      size.width / 2,
+      size.height,
+      size.width,
+      size.height - 60,
+    );
+
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
 }

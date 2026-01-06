@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riview_game/utils/crypto_helper.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -25,11 +26,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   void _signUp() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance();
 
-    final String name = _nameController.text.trim();
-    final String username = _usernameController.text.trim();
-    final String password = _passwordController.text.trim();
+    final name = _nameController.text.trim();
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (name.isEmpty || username.isEmpty || password.isEmpty) {
+      setState(() => _errorText = 'Semua field wajib diisi');
+      return;
+    }
 
     if (password.length < 8 ||
         !password.contains(RegExp(r'[A-Z]')) ||
@@ -37,17 +43,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
         !password.contains(RegExp(r'[0-9]'))) {
       setState(() {
         _errorText =
-            'Minimal 8 karakter, kombinasi huruf besar, kecil, dan angka';
+            'Password minimal 8 karakter, huruf besar, kecil, dan angka';
       });
       return;
     }
-    await prefs.setString('name', name);
-    await prefs.setString('username', username);
-    await prefs.setString('password', password); 
 
-    debugPrint('*** Sign up berhasil!');
-    debugPrint('Nama: $name');
-    debugPrint('Username: $username');
+    final encryptedName = CryptoHelper.encrypt(name);
+    final encryptedUsername = CryptoHelper.encrypt(username);
+    final encryptedPassword = CryptoHelper.encrypt(password);
+
+    await prefs.setString('name', encryptedName);
+    await prefs.setString('username', encryptedUsername);
+    await prefs.setString('password', encryptedPassword);
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Sign Up berhasil')));
 
     Navigator.pushReplacementNamed(context, '/signin');
   }
@@ -55,44 +68,66 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sign Up')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Form(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // USERNAME
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Nama',
-                    border: OutlineInputBorder(),
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          // ================= CURVE BACKGROUND =================
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ClipPath(
+              clipper: _WaveClipper(),
+              child: Container(height: 260, color: Colors.grey.shade200),
+            ),
+          ),
+
+          // ================= CONTENT =================
+          Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                children: [
+                  const SizedBox(height: 120),
+
+                  // TITLE
+                  const Text(
+                    'Create Account',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                   ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // USERNAME
-                TextFormField(
-                  controller: _usernameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Nama Pengguna',
-                    border: OutlineInputBorder(),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Register to get started',
+                    style: TextStyle(color: Colors.grey),
                   ),
-                ),
 
-                const SizedBox(height: 20),
+                  const SizedBox(height: 40),
 
-                // PASSWORD
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  decoration: InputDecoration(
-                    labelText: 'Kata Sandi',
-                    border: const OutlineInputBorder(),
-                    errorText: _errorText.isNotEmpty ? _errorText : null,
+                  // NAME
+                  _buildInputField(
+                    controller: _nameController,
+                    hint: 'Full name',
+                    icon: Icons.person,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // USERNAME
+                  _buildInputField(
+                    controller: _usernameController,
+                    hint: 'Username',
+                    icon: Icons.account_circle,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // PASSWORD
+                  _buildInputField(
+                    controller: _passwordController,
+                    hint: 'Password',
+                    icon: Icons.lock,
+                    obscureText: _obscurePassword,
+                    errorText: _errorText.isEmpty ? null : _errorText,
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword
@@ -106,17 +141,87 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       },
                     ),
                   ),
-                ),
 
-                const SizedBox(height: 20),
+                  const SizedBox(height: 30),
 
-                // Sign Up Button
-                ElevatedButton(onPressed: _signUp, child: const Text('Daftar')),
-              ],
+                  // SIGN UP BUTTON
+                  SizedBox(
+                    width: 220,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: _signUp,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.grey.shade300,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      child: const Text(
+                        'Daftar',
+                        style: TextStyle(color: Colors.black87, fontSize: 16),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                ],
+              ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  // ================= INPUT FIELD =================
+  Widget _buildInputField({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    bool obscureText = false,
+    Widget? suffixIcon,
+    String? errorText,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: obscureText,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Icon(icon),
+        suffixIcon: suffixIcon,
+        errorText: errorText,
+        filled: true,
+        fillColor: Colors.grey.shade100,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(30),
+          borderSide: BorderSide.none,
         ),
       ),
     );
   }
+}
+
+// ================= WAVE CLIPPER =================
+class _WaveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height - 60);
+
+    path.quadraticBezierTo(
+      size.width / 2,
+      size.height,
+      size.width,
+      size.height - 60,
+    );
+
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
 }
