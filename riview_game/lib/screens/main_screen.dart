@@ -34,8 +34,8 @@ class _MainScreenState extends State<MainScreen> {
               _currentIndex = index;
             });
           },
-          selectedItemColor: Colors.purple,
-          unselectedItemColor: Colors.deepPurple[100],
+          selectedItemColor: Color.fromARGB(255, 100, 208, 255),
+          unselectedItemColor: Colors.blueGrey[100],
           showUnselectedLabels: true,
           items: const [
             BottomNavigationBarItem(

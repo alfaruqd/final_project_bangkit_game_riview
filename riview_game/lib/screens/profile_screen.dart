@@ -124,8 +124,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
                 colors: [
-                  Color.fromARGB(255, 144, 4, 173),
-                  Color.fromARGB(255, 17, 4, 134),
+                  Color.fromARGB(255, 131, 218, 255),
+                  Color.fromARGB(255, 255, 227, 135),
                 ],
               ),
             ),

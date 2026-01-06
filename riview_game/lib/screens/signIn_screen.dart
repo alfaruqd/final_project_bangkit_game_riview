@@ -46,21 +46,52 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // ================= CURVE BACKGROUND =================
+          // BACKGROUND GRADIENT
+          Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white, 
+                  Color.fromARGB(255, 255, 244, 218), 
+                ],
+                stops: [
+                  0.0,
+                  0.85,
+                ],
+              ),
+            ),
+          ),
+          // CURVE BACKGROUND 
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: ClipPath(
               clipper: _WaveClipper(),
-              child: Container(height: 260, color: Colors.grey.shade200),
+              child: 
+              Container(
+                height: 260, 
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color.fromARGB(255, 252, 209, 110), 
+                      Color.fromARGB(255, 141, 221, 255), 
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
 
-          // ================= CONTENT =================
+          // CONTENT
           Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -72,7 +103,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   // TITLE
                   const Text(
                     'Welcome Back',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 33, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 6),
                   const Text(
@@ -121,18 +152,35 @@ class _SignInScreenState extends State<SignInScreen> {
                   SizedBox(
                     width: 220,
                     height: 48,
-                    child: ElevatedButton(
-                      onPressed: _signIn,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.grey.shade300,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [
+                            Color.fromARGB(255, 158, 226, 255), 
+                            Color.fromARGB(255, 255, 233, 183), 
+                          ],
                         ),
+                        borderRadius: BorderRadius.circular(30),
                       ),
-                      child: const Text(
-                        'Login',
-                        style: TextStyle(color: Colors.black87, fontSize: 16),
+                      child: ElevatedButton(
+                        onPressed: _signIn,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent, 
+                          shadowColor: Colors.transparent, 
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        child: const Text(
+                          'Login',
+                          style: TextStyle(
+                            color: Colors.black87,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -168,7 +216,7 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
-  // ================= INPUT FIELD WIDGET =================
+  // INPUT FIELD WIDGET
   Widget _buildInputField({
     required TextEditingController controller,
     required String hint,
@@ -182,11 +230,11 @@ class _SignInScreenState extends State<SignInScreen> {
       obscureText: obscureText,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: Icon(icon),
+        prefixIcon: Icon(icon, color: Colors.black),
         suffixIcon: suffixIcon,
         errorText: errorText,
         filled: true,
-        fillColor: Colors.grey.shade100,
+        fillColor: const Color.fromARGB(255, 255, 242, 211),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
           borderSide: BorderSide.none,
@@ -196,7 +244,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 }
 
-// ================= WAVE CLIPPER =================
+// WAVE CLIPPER
 class _WaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {

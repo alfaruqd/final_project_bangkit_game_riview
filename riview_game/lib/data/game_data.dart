@@ -10,8 +10,11 @@ final List<Game> gameList = [
     imageAsset: 'assets/images/game1.jpg',
     reviewText: "The Last of Us Part II menghadirkan pengalaman emosional yang sangat kuat dengan cerita yang berani, gelap, dan penuh konflik moral. Game ini tidak hanya melanjutkan kisah dari seri sebelumnya, tetapi juga menantang pemain untuk melihat dunia dari berbagai sudut pandang, termasuk tema balas dendam, kehilangan, dan konsekuensi dari setiap pilihan. Gameplay terasa brutal dan realistis, dengan sistem pertarungan yang intens, stealth yang solid, serta kecerdasan musuh yang membuat setiap pertemuan terasa menegangkan. Visualnya luar biasa detail, mulai dari animasi karakter, lingkungan pasca-apokaliptik, hingga ekspresi wajah yang mendukung penyampaian emosi cerita. Ditambah dengan desain suara dan musik yang atmosferik, game ini berhasil membangun suasana yang imersif dan meninggalkan kesan mendalam bagi pemain lama maupun baru.",
     imageUrls: [
-      "https://images.wallpapersden.com/image/download/the-last-of-us-part-2-ps5_bGZlbWeUmZqaraWkpJRobWllrWdma2U.jpg",
-      "https://cdn.wccftech.com/wp-content/uploads/2024/01/74e98c4a5d78e4d13832d07f05036e476209bf77-scaled-1.jpg",
+      "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2531310/header.jpg?t=1750959180",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT75hmdOQeNpxJ3RKcK9YJ0TXy6RJnvkqXdxg&s",
+      "https://m.media-amazon.com/images/M/MV5BNzc4Y2U3ODYtMjRjZS00MzkyLTkzODEtZDk4NDJlOWFjYjRkXkEyXkFqcGc@._V1_.jpg",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdSagm8ki0_qtVp2Bhh5wWtjJSO98Pl4zbkQ&s",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_EIgZzqB9mDJb5IGYWJgi8Psks7ZZ6DquDg&s",
     ],
     isFavorite: false,
   ),

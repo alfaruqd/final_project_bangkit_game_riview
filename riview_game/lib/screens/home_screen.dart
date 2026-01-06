@@ -16,7 +16,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
 
-      // ================= APP BAR =================
+      // APP BAR
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.transparent,
@@ -27,10 +27,10 @@ class _HomeScreenState extends State<HomeScreen> {
         centerTitle: false,
       ),
 
-      // ================= BODY =================
+      // BODY 
       body: CustomScrollView(
         slivers: [
-          // ===== HEADER / WELCOME =====
+          // HEADER
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -51,7 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // ===== GRID GAME CARD =====
+          // GRID GAME CARD
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             sliver: SliverGrid(
@@ -63,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
-                childAspectRatio: 0.72, // 🔥 proporsi card biar cakep
+                childAspectRatio: 0.72, 
               ),
             ),
           ),

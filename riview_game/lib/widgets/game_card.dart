@@ -45,11 +45,10 @@ class _GameCardState extends State<GameCard> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
-            clipBehavior: Clip.antiAlias, // 🔴 penting biar gambar full
+            clipBehavior: Clip.antiAlias,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ================= IMAGE (FULL, TIDAK ADA GARIS PUTIH) =================
                 AspectRatio(
                   aspectRatio: 16 / 10,
                   child: Stack(
@@ -91,7 +90,6 @@ class _GameCardState extends State<GameCard> {
                   ),
                 ),
 
-                // ================= INFO =================
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                   child: Column(
@@ -113,14 +111,14 @@ class _GameCardState extends State<GameCard> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.deepPurple.withOpacity(0.12),
+                          color: Colors.lightBlueAccent.withOpacity(0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           widget.game.genre,
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Colors.deepPurple,
+                            color: Color.fromARGB(255, 2, 139, 203),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
