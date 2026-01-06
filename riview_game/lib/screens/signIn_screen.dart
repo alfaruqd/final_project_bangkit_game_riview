@@ -56,34 +56,27 @@ class _SignInScreenState extends State<SignInScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Colors.white, 
-                  Color.fromARGB(255, 255, 244, 218), 
-                ],
-                stops: [
-                  0.0,
-                  0.85,
-                ],
+                colors: [Colors.white, Color.fromARGB(255, 255, 244, 218)],
+                stops: [0.0, 0.85],
               ),
             ),
           ),
-          // CURVE BACKGROUND 
+          // CURVE BACKGROUND
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: ClipPath(
               clipper: _WaveClipper(),
-              child: 
-              Container(
-                height: 260, 
+              child: Container(
+                height: 260,
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color.fromARGB(255, 252, 209, 110), 
-                      Color.fromARGB(255, 141, 221, 255), 
+                      Color.fromARGB(255, 252, 209, 110),
+                      Color.fromARGB(255, 141, 221, 255),
                     ],
                   ),
                 ),
@@ -145,7 +138,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
                   const SizedBox(height: 10),
 
-
                   const SizedBox(height: 30),
 
                   // LOGIN BUTTON
@@ -158,8 +150,8 @@ class _SignInScreenState extends State<SignInScreen> {
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                           colors: [
-                            Color.fromARGB(255, 158, 226, 255), 
-                            Color.fromARGB(255, 255, 233, 183), 
+                            Color.fromARGB(255, 158, 226, 255),
+                            Color.fromARGB(255, 255, 233, 183),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(30),
@@ -167,8 +159,8 @@ class _SignInScreenState extends State<SignInScreen> {
                       child: ElevatedButton(
                         onPressed: _signIn,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent, 
-                          shadowColor: Colors.transparent, 
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30),
                           ),
@@ -234,7 +226,7 @@ class _SignInScreenState extends State<SignInScreen> {
         suffixIcon: suffixIcon,
         errorText: errorText,
         filled: true,
-        fillColor: const Color.fromARGB(255, 255, 242, 211),
+        fillColor: const Color.fromARGB(255, 253, 240, 210),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
           borderSide: BorderSide.none,
