@@ -166,31 +166,62 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 24),
 
                 // INFO DALAM KOTAK
-                ProfileMenuItem(icon: Icons.lock, text: 'Pengguna: $userName'),
+                ProfileMenuItem(
+                  icon: Icons.lock, 
+                  text: 'Pengguna: $userName',
+                  color: const Color.fromARGB(255, 135, 99, 0),),
 
-                ProfileMenuItem(icon: Icons.person, text: 'Nama: $fullName'),
+                ProfileMenuItem(
+                  icon: Icons.person, 
+                  text: 'Nama: $fullName',
+                  color: Colors.blueAccent,),
 
                 ProfileMenuItem(
                   icon: Icons.favorite,
                   text: 'Favorite: $favoriteGameCount',
+                  color: Colors.pinkAccent,
                 ),
+
 
                 const SizedBox(height: 30),
 
-                // SIGN OUT TENGAH
+                // SIGN OUT / SIGN IN BUTTON
                 SizedBox(
                   width: 160,
-                  child: ElevatedButton(
-                    onPressed: isSignedIn ? signOut : signIn,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 255, 232, 157),
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.15),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: isSignedIn ? signOut : signIn,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      child: Text(
+                        isSignedIn ? 'Sign Out' : 'Sign In',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color.fromARGB(255, 32, 166, 223),
+                        ),
                       ),
                     ),
-                    child: Text(isSignedIn ? 'Sign Out' : 'Sign In'),
                   ),
                 ),
+
               ],
             ),
           ),

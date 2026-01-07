@@ -75,159 +75,194 @@ class _DetailScreenState extends State<DetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          // ================= HEADER IMAGE =================
-          SliverAppBar(
-            expandedHeight: 300,
-            pinned: true,
-            backgroundColor: Colors.black,
-            leading: Container(
-              margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.6),
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
-
-            flexibleSpace: FlexibleSpaceBar(
-              background: Hero(
-                tag: widget.game.id,
-                child: Image.asset(widget.game.imageAsset, fit: BoxFit.cover),
+      body: Stack(
+        children: [
+          // BACKGROUND
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.white, Color.fromARGB(255, 255, 224, 152)],
+                stops: [0.0, 0.95],
               ),
             ),
           ),
 
-          // ================= CONTENT =================
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // TITLE & FAVORITE
-                  Row(
+          // CONTENT
+          CustomScrollView(
+            slivers: [
+              // HEADER IMAGE
+              SliverAppBar(
+                expandedHeight: 300,
+                pinned: true,
+                backgroundColor: Colors.transparent,
+                leading: Container(
+                  margin: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color.fromARGB(255, 120, 214, 255).withOpacity(0.6),
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Hero(
+                    tag: widget.game.id,
+                    child: Image.asset(
+                      widget.game.imageAsset,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ),
+
+              // DETAIL
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Text(
-                          widget.game.title,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          isFavorite ? Icons.favorite : Icons.favorite_border,
-                          color: isFavorite ? Colors.pink : Colors.grey,
-                        ),
-                        onPressed: _toggleFavorite,
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // ================= INFO (KE BAWAH, KECIL) =================
-                  _InfoCard(
-                    icon: Icons.videogame_asset,
-                    label: 'Platform',
-                    value: widget.game.platform,
-                    color: Colors.blue,
-                  ),
-                  const SizedBox(height: 10),
-                  _InfoCard(
-                    icon: Icons.category,
-                    label: 'Genre',
-                    value: widget.game.genre,
-                    color: Colors.green,
-                  ),
-                  const SizedBox(height: 10),
-                  _InfoCard(
-                    icon: Icons.star,
-                    label: 'Rating',
-                    value: widget.game.rating.toString(),
-                    color: Colors.amber,
-                  ),
-
-                  const SizedBox(height: 24),
-                  const Divider(),
-
-                  // REVIEW
-                  const Text(
-                    'Review',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.game.reviewText,
-                    style: const TextStyle(fontSize: 15, height: 1.6),
-                  ),
-
-                  const SizedBox(height: 24),
-                  const Divider(),
-
-                  // IMAGES
-                  const Text(
-                    'Images',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-
-                  SizedBox(
-                    height: 110,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: widget.game.imageUrls.length,
-                      itemBuilder: (context, index) {
-                        return GestureDetector(
-                          onTap: () => _showFullScreenImage(index),
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 10),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: CachedNetworkImage(
-                                imageUrl: widget.game.imageUrls[index],
-                                width: 140,
-                                height: 110,
-                                fit: BoxFit.cover,
-                                placeholder: (_, __) =>
-                                    Container(color: Colors.grey[300]),
-                                errorWidget: (_, __, ___) =>
-                                    const Icon(Icons.error),
+                      // TITLE & FAVORITE
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              widget.game.title,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  ),
+                          IconButton(
+                            icon: Icon(
+                              isFavorite
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              color: isFavorite ? Colors.pink : Colors.grey,
+                            ),
+                            onPressed: _toggleFavorite,
+                          ),
+                        ],
+                      ),
 
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Tap untuk memperbesar',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
+                      const SizedBox(height: 20),
 
-                  const SizedBox(height: 30),
-                ],
+                    // ICONS
+                      _InfoCard(
+                        icon: Icons.videogame_asset,
+                        label: 'Platform',
+                        value: widget.game.platform,
+                        color: Colors.blue,
+                      ),
+                      const SizedBox(height: 10),
+                      _InfoCard(
+                        icon: Icons.category,
+                        label: 'Genre',
+                        value: widget.game.genre,
+                        color: Colors.green,
+                      ),
+                      const SizedBox(height: 10),
+                      _InfoCard(
+                        icon: Icons.star,
+                        label: 'Rating',
+                        value: widget.game.rating.toString(),
+                        color: Colors.amber,
+                      ),
+
+                      const SizedBox(height: 24),
+                      const Divider(
+                        color: Color.fromARGB(255, 133, 219, 255),
+                        thickness: 1.5,
+                        height: 24,
+                      ),
+
+
+                      const Text(
+                        'Review',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color:  Color.fromARGB(255, 0, 142, 203),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // TEXT
+                      Text(
+                        widget.game.reviewText,
+                        style: const TextStyle(fontSize: 15, height: 1.6),
+                      ),
+
+                      const SizedBox(height: 24),
+                      const SizedBox(height: 24),
+                      const Divider(
+                        color: Color.fromARGB(255, 133, 219, 255),
+                        thickness: 1.5,
+                        height: 24,
+                      ),
+
+
+                    //IMAGE
+                      const Text(
+                        'Images',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color.fromARGB(255, 0, 142, 203),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+
+                      SizedBox(
+                        height: 110,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: widget.game.imageUrls.length,
+                          itemBuilder: (context, index) {
+                            return GestureDetector(
+                              onTap: () => _showFullScreenImage(index),
+                              child: Container(
+                                margin: const EdgeInsets.only(right: 10),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: CachedNetworkImage(
+                                    imageUrl: widget.game.imageUrls[index],
+                                    width: 140,
+                                    height: 110,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      const SizedBox(height: 30),
+                       const Text(
+                        'Tap untuk memperbesar',
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ],
       ),
@@ -235,7 +270,7 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 }
 
-// ================= INFO CARD (KECIL & RAPI) =================
+// INFO CARD
 class _InfoCard extends StatelessWidget {
   final IconData icon;
   final String label;

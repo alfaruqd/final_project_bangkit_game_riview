@@ -26,7 +26,7 @@ class _MainScreenState extends State<MainScreen> {
     return Scaffold(
       body: _children[_currentIndex],
       bottomNavigationBar: Theme(
-        data: Theme.of(context).copyWith(canvasColor: Colors.purpleAccent[50]),
+        data: Theme.of(context).copyWith(canvasColor: const Color.fromARGB(255, 255, 241, 198)),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
           onTap: (index) {
@@ -34,8 +34,8 @@ class _MainScreenState extends State<MainScreen> {
               _currentIndex = index;
             });
           },
-          selectedItemColor: Color.fromARGB(255, 100, 208, 255),
-          unselectedItemColor: Colors.blueGrey[100],
+          selectedItemColor: Color.fromARGB(255, 18, 168, 232),
+          unselectedItemColor: Color.fromARGB(255, 174, 231, 255),
           showUnselectedLabels: true,
           items: const [
             BottomNavigationBarItem(
