@@ -1261,7 +1261,7 @@ final List<Game> gameList = [
     imageAsset: "assets/images/game90.jpg",
     reviewText: "Action RPG open world.",
     imageUrls: [
-      "https://upload.wikimedia.org/wikipedia/en/thumb/3/35/Wuthering_Waves_cover_art.jpg/512px-Wuthering_Waves_cover_art.jpg",
+      "https://tryhardguides.com/wp-content/uploads/2023/03/wuthering-waves-gameplay-1024x576.jpg",
     ],
     isFavorite: false,
   ),

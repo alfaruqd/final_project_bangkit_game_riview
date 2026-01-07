@@ -34,7 +34,7 @@ class _GameCardState extends State<GameCard> {
           );
         },
 
-        // ================= ANIMATED CARD =================
+        // ANIMATED CARD
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
@@ -50,7 +50,7 @@ class _GameCardState extends State<GameCard> {
             ),
             clipBehavior: Clip.antiAlias,
 
-            // ================= GRADIENT BODY =================
+            // GRADIENT BODY
             child: Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
